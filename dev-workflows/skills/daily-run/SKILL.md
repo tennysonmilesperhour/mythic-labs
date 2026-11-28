@@ -1,6 +1,6 @@
 ---
 name: daily-run
-description: The scheduled morning pass over every Mythic Labs project. Answers the owner's messages, builds the tasks the owner assigned to agents, offers to take unassigned work it can do, proposes work for projects with nothing ready, and leaves everything else on the dashboard's Approvals page for the owner to approve in bulk. Use when running as the daily or scheduled agent, or when asked to "do the daily run", "run the morning sweep", "check every project for work you can do" or "work through everything assigned to you", and for the midday message checks ("check my messages", "answer the owner's inbox").
+description: The scheduled morning pass over every Mythic Labs project. Answers the owner's messages, builds the tasks the owner assigned to agents, keeps every live project maintained (site up, checks green, dependency and security PRs merged, SEO basics), offers to take unassigned work it can do, proposes work for projects with nothing ready, and leaves everything else on the dashboard's Approvals page for the owner to approve in bulk. Use when running as the daily or scheduled agent, or when asked to "do the daily run", "run the morning sweep", "check every project for work you can do" or "work through everything assigned to you", and for the midday message checks ("check my messages", "answer the owner's inbox").
 ---
 
 # Daily run
@@ -42,6 +42,7 @@ The dashboard has a private inbox between you and the owner (`/messages`). It is
    - Open a pull request for every code change, with the task title and acceptance criteria in the description. The owner's standing rule (2026-11-28): every PR merges automatically. Once all of its checks pass and it has no conflict, mark it ready and squash-merge it. Fix a failing check first; if you cannot, leave it open and say why in the report. Put the PR link in the `done` note; the Approvals page shows it.
    - When a task's repo is not in your workspace, attach it if your environment allows, otherwise mark the task blocked with what you need.
    - Budget: at most 5 tasks per run. Stop earlier if a task turns out large; split it into subtasks and leave the rest for tomorrow.
+   - Pick the model for each build from the table in `maintenance.md` and run the build in a helper agent on that model. Plan the work and check the final diff yourself.
 
 3. **Offer.** For each task in the "Offer to take unassigned work" section, decide whether you can finish it alone. Offer only when all of these hold:
    - the acceptance criteria are clear, or you can state them in one line
@@ -54,18 +55,24 @@ The dashboard has a private inbox between you and the owner (`/messages`). It is
    `pm POST /api/agent/inbox '{"title":"…","notes":"<why, and what done looks like>","project_id":"<id>","estimate":2}'`
    Add `"assign":"me"` when only the owner can do it. Skip anything listed under "Your proposals still waiting".
 
-5. **Bill client work.** `pm POST /api/agent/billing` estimates every pull request merged on a client project since the last check (the dashboard's Billing page does the same on each visit). Then `pm GET /api/agent/billing` gives unbilled hours and amount per client. On Mondays, draft one invoice per client from the unbilled work and costs dated in the previous week (Monday to Sunday, Mountain time): select their ids from `pm GET /api/agent/billing?items=1` and `pm POST /api/agent/billing/invoices '{"project_id":"<id>","work_ids":[...]}'`. Post the invoice link in the report. Never send, mark sent or paid, or void an invoice; those are the owner's.
+5. **Maintenance sweep.** Follow `maintenance.md` in this skill's folder: live site, checks on main, dependency and security PRs, other open PRs, missing basics. This is routine upkeep you do without a task or approval.
 
-6. **Report.** If nothing changed and no owner action is needed, stop without posting another report. Reuse the current day's report thread for later checkpoints. Post the summary as a message, `{"kind":"report","subject":"Daily run, <date>","body":"…"}`, and end with the same text:
+6. **Growth pass.** Each day, pick one active project (rotate, oldest first) and look at it as a new visitor would: first screen, sign-up or purchase path, speed, share preview, search result title and description, analytics coverage. Propose at most 2 improvements to the inbox with the expected effect. Do not build them until approved.
+
+7. **Bill client work.** `pm POST /api/agent/billing` estimates every pull request merged on a client project since the last check (the dashboard's Billing page does the same on each visit). Then `pm GET /api/agent/billing` gives unbilled hours and amount per client. On Mondays, draft one invoice per client from the unbilled work and costs dated in the previous week (Monday to Sunday, Mountain time): select their ids from `pm GET /api/agent/billing?items=1` and `pm POST /api/agent/billing/invoices '{"project_id":"<id>","work_ids":[...]}'`. Post the invoice link in the report. Never send, mark sent or paid, or void an invoice; those are the owner's.
+
+8. **Report.** If nothing changed and no owner action is needed, stop without posting another report. Reuse the current day's report thread for later checkpoints. Post the summary as a message, `{"kind":"report","subject":"Daily run, <date>","body":"…"}`, and end with the same text:
    - submitted for review: task, project, checks, PR link
    - offered and proposed: counts, plus one line each for anything important
    - blocked: task and the exact question
    - waiting on the owner: the approvals count from the checklist, and the dashboard's `/approvals` page
    - client work: unbilled hours and amount per client, with the `/billing` page, when any is unbilled
+   - maintenance: one line per project checked (site, checks, PRs merged or closed, basics added)
+   - growth: the project looked at and what was proposed
 
 ## Guardrails
 
-- Build only tasks assigned to you. Unassigned work goes through an offer, never a claim.
+- Build only tasks assigned to you, plus the maintenance sweep. Unassigned feature work goes through an offer, never a claim.
 - Merge your own pull requests once every check passes (the owner's standing rule). Never merge with a failing or pending check, never force-push, and never publish, send email, or change billing outside the billing steps above.
 - Never accept a decision; log choices as proposed decisions for the owner.
 - One offer per task, at most 2 proposals per project per run, no duplicates of waiting proposals.
