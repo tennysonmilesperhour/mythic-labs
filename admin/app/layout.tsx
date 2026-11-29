@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description:
     "Mythic Labs: the roadmap for everything you're building, and the shared brain of skills and tools your coding agents use.",
   applicationName: "Mythic Labs",
+  robots: { index: false, follow: false },
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Mythic Labs", statusBarStyle: "black-translucent" },
 };
