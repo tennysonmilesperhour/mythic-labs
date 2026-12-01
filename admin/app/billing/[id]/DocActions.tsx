@@ -30,6 +30,17 @@ export default function DocActions({ doc, business }: { doc: BillingDoc; busines
     window.location.href = mailtoHref(doc, business);
   };
   const isInvoice = doc.kind === "invoice";
+  const removeDraft = async () => {
+    if (!confirm(`Delete draft ${doc.number}?${isInvoice ? " Its work goes back to unbilled." : ""}`)) return;
+    setBusy(true);
+    try {
+      await api(`/api/billing/documents/${doc.id}`, "DELETE");
+      router.push("/billing");
+    } catch (err) {
+      toast({ message: (err as Error).message, tone: "error" });
+      setBusy(false);
+    }
+  };
   if (doc.status === "void") return <Chip>void</Chip>;
   return (
     <>
@@ -38,7 +49,10 @@ export default function DocActions({ doc, business }: { doc: BillingDoc; busines
       <button onClick={email} className={btnGhost}>Email client</button>
       {doc.status === "draft" ? <button onClick={() => set("sent")} disabled={busy} className={btnPrimary}>Mark sent</button> : null}
       {isInvoice && doc.status === "sent" ? <button onClick={() => set("paid")} disabled={busy} className={btnPrimary}>Mark paid</button> : null}
-      {doc.status !== "paid" ? (
+      {doc.status === "sent" ? <button onClick={() => set("draft")} disabled={busy} className={btnGhost}>Back to draft</button> : null}
+      {doc.status === "paid" ? <button onClick={() => set("sent", `Mark ${doc.number} unpaid?`)} disabled={busy} className={btnGhost}>Undo paid</button> : null}
+      {doc.status === "draft" ? <button onClick={removeDraft} disabled={busy} className={`${btnGhost} ml-auto`}>Delete draft</button> : null}
+      {doc.status === "sent" ? (
         <button
           onClick={() => set("void", isInvoice ? `Void ${doc.number}? Its work goes back to unbilled.` : `Void ${doc.number}?`)}
           disabled={busy}
