@@ -19,7 +19,7 @@ export default async function BillingPage() {
       <header className="border-b border-line pb-6 mb-8 print:hidden">
         <h1 className="serif-display text-[2.2rem] md:text-[2.6rem] leading-none mb-2">Billing</h1>
         <p className="text-fg-dim text-sm max-w-2xl leading-relaxed">
-          Client work. Every merged pull request on a client project gets an hours estimate from the size of the change. Adjust the hours, then turn selected work into an estimate or an invoice you can print, save as PDF and email.
+          Client work. Every merged pull request on a client project gets an hours estimate from the size of the change. Edit any line, then turn selected work into an estimate or an invoice you can print, save as PDF and email. A draft stays editable until you mark it sent.
         </p>
       </header>
       {error || !state ? (

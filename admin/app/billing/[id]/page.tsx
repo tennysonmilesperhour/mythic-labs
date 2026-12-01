@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getBilling } from "@/lib/billing";
 import { hoursLabel, money } from "@/lib/billingTypes";
 import DocActions from "./DocActions";
+import DraftEditor from "./DraftEditor";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,13 @@ export default async function BillingDocPage({ params }: { params: Promise<{ id:
         <Link href="/billing" className="text-xs text-fg-dim underline">← Billing</Link>
         <DocActions doc={doc} business={b} />
       </div>
+      {doc.status === "draft" ? (
+        <DraftEditor
+          doc={doc}
+          lineItems={doc.lines.map((l) => state.work.find((w) => w.id === l.work_id)).filter((w) => w !== undefined)}
+          unbilled={state.work.filter((w) => w.project_id === doc.project_id && w.status === "unbilled" && !doc.lines.some((l) => l.work_id === w.id))}
+        />
+      ) : null}
       <article className="invoice-sheet border border-line bg-bg p-8 md:p-12 max-w-3xl print:border-0 print:p-0 print:max-w-none">
         <header className="flex flex-wrap justify-between gap-6 mb-10">
           <div>

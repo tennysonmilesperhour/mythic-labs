@@ -170,7 +170,27 @@ export async function saveSettings(input: Record<string, unknown>): Promise<Bill
 
 // ─────────── work ───────────
 
-/** Edit billed hours or notes, or exclude and include items. Invoiced items are frozen. */
+/** True while a work item can still be changed: not invoiced, or on an invoice that is still a draft. */
+function editable(s: { billing: BillingFile }, w: WorkItem): boolean {
+  if (w.status !== "invoiced") return true;
+  const doc = s.billing.documents.find((d) => d.id === w.invoice_id);
+  return !doc || doc.status === "draft";
+}
+
+/** Rebuild the lines and total of every draft that lists one of these work items. */
+function refreshDrafts(s: { billing: BillingFile }, ids: Set<string>) {
+  for (const doc of s.billing.documents) {
+    if (doc.status !== "draft" || !doc.lines.some((l) => ids.has(l.work_id))) continue;
+    const items = doc.lines.map((l) => s.billing.work.find((w) => w.id === l.work_id)).filter((w): w is WorkItem => !!w);
+    doc.lines = docLines(items);
+    doc.total = docTotal(doc.lines);
+  }
+}
+
+/**
+ * Edit work: description, date, hours or cost, rate and note, or exclude and include it.
+ * Work on a draft invoice can be edited and the draft follows; once the invoice is sent it is frozen.
+ */
 export async function updateWork(ops: unknown): Promise<WorkItem[]> {
   if (!Array.isArray(ops) || !ops.length || ops.length > 200) throw new Invalid("send 1 to 200 items");
   const clean = ops.map((o) => {
@@ -179,28 +199,64 @@ export async function updateWork(ops: unknown): Promise<WorkItem[]> {
     if (!id) throw new Invalid("each item needs an id");
     const status = op.status;
     if (status !== undefined && status !== "unbilled" && status !== "excluded") throw new Invalid("status must be unbilled or excluded");
+    const title = op.title === undefined ? undefined : str(op.title, 300, "description");
+    if (title === "") throw new Invalid("the description cannot be empty");
+    const date = op.date === undefined ? undefined : str(op.date, 10, "date");
+    if (date !== undefined && !DATE_RE.test(date)) throw new Invalid("date must be YYYY-MM-DD");
     return {
       id,
       status: status as "unbilled" | "excluded" | undefined,
+      title,
+      date,
       hours: op.hours === undefined ? undefined : hoursOf(op.hours),
+      rate: op.rate === undefined ? undefined : rateOf(op.rate),
       note: op.note === undefined ? undefined : str(op.note, 500, "note"),
       amount: op.amount === undefined ? undefined : moneyOf(op.amount),
     };
   });
   return mutate(
     (r) => `Billing: edit ${r.length} work item${r.length === 1 ? "" : "s"}`,
-    (s) =>
-      clean.map((op) => {
+    (s) => {
+      const out = clean.map((op) => {
         const w = s.billing.work.find((x) => x.id === op.id);
         if (!w) throw new NotFound(`no work item ${op.id}`);
-        if (w.status === "invoiced") throw new Conflict(`"${w.title}" is on an invoice; void the invoice to change it`);
-        if (op.status) w.status = op.status;
+        if (!editable(s, w)) throw new Conflict(`"${w.title}" is on a sent invoice; move the invoice back to draft or void it to change it`);
+        if (op.status) {
+          if (w.status === "invoiced") throw new Conflict(`"${w.title}" is on a draft invoice; remove it from the draft first`);
+          w.status = op.status;
+        }
+        if (op.title !== undefined) w.title = op.title;
+        if (op.date !== undefined) w.merged_at = `${op.date}T12:00:00.000Z`;
         if (op.hours !== undefined && w.kind !== "expense") w.hours = op.hours;
+        if (op.rate !== undefined && w.kind !== "expense") w.rate = op.rate;
         if (op.amount !== undefined && w.kind === "expense") w.amount = op.amount;
         if (op.note !== undefined) w.note = op.note;
         w.updated_at = now();
         return w;
-      })
+      });
+      refreshDrafts(s, new Set(out.map((w) => w.id)));
+      return out;
+    }
+  );
+}
+
+/** Delete time or a cost entered by hand. Merged pull requests can only be excluded. */
+export async function deleteWork(id: string): Promise<{ deleted: string }> {
+  return mutate(
+    () => "Billing: delete a hand-entered item",
+    (s) => {
+      const w = s.billing.work.find((x) => x.id === id);
+      if (!w) throw new NotFound(`no work item ${id}`);
+      if (w.pr_number) throw new Conflict("a merged pull request can be excluded, not deleted");
+      if (!editable(s, w)) throw new Conflict(`"${w.title}" is on a sent invoice; move the invoice back to draft or void it first`);
+      s.billing.work = s.billing.work.filter((x) => x.id !== id);
+      for (const doc of s.billing.documents) {
+        if (doc.status !== "draft" || !doc.lines.some((l) => l.work_id === id)) continue;
+        doc.lines = doc.lines.filter((l) => l.work_id !== id);
+        doc.total = docTotal(doc.lines);
+      }
+      return { deleted: id };
+    }
   );
 }
 
@@ -419,21 +475,35 @@ export async function createDocument(input: Record<string, unknown>): Promise<Bi
 
 const NEXT: Record<DocKind, DocStatus[]> = { estimate: ["draft", "sent", "void"], invoice: ["draft", "sent", "paid", "void"] };
 
-/** Mark sent, paid or void, or edit notes. Voiding an invoice returns its work to unbilled. */
+/**
+ * Change an estimate or invoice.
+ * - status: draft, sent, paid or void, in either direction (back to draft, or paid back to sent). Void is final;
+ *   voiding an invoice returns its work to unbilled.
+ * - notes at any time.
+ * - While a draft: issued_on, due_on, add_work_ids and remove_work_ids (removed invoice work goes back to unbilled).
+ */
 export async function updateDocument(id: string, input: Record<string, unknown>): Promise<BillingDoc> {
   const status = input.status as DocStatus | undefined;
   const notes = "notes" in input ? str(input.notes, 2000, "notes") : undefined;
+  const issued = "issued_on" in input ? str(input.issued_on, 10, "issue date") : undefined;
+  if (issued !== undefined && !DATE_RE.test(issued)) throw new Invalid("issue date must be YYYY-MM-DD");
+  const due = "due_on" in input ? str(input.due_on, 10, "due date") : undefined;
+  if (due && !DATE_RE.test(due)) throw new Invalid("due date must be YYYY-MM-DD");
+  const ids = (k: string) => (Array.isArray(input[k]) ? (input[k] as unknown[]).filter((x): x is string => typeof x === "string") : []);
+  const add = ids("add_work_ids");
+  const remove = ids("remove_work_ids");
+  const editsLines = issued !== undefined || due !== undefined || add.length > 0 || remove.length > 0;
   return mutate(
     (d) => `Billing: ${d.number} ${status ? `marked ${d.status}` : "edited"}`,
     (s) => {
       const doc = s.billing.documents.find((d) => d.id === id);
       if (!doc) throw new NotFound(`no estimate or invoice ${id}`);
-      if (notes !== undefined) doc.notes = notes;
+      if (doc.status === "void") throw new Conflict(`${doc.number} is void; make a new one instead`);
+      const stamp = now();
       if (status && status !== doc.status) {
         if (!NEXT[doc.kind].includes(status)) throw new Invalid(`an ${doc.kind} can be ${NEXT[doc.kind].join(", ")}`);
-        if (doc.status === "void") throw new Conflict(`${doc.number} is void; make a new one instead`);
-        const stamp = now();
-        if (status === "sent" && !doc.sent_at) doc.sent_at = stamp;
+        if (status === "sent") doc.sent_at ||= stamp;
+        if (status === "draft") doc.sent_at = null;
         if (status === "paid") { doc.paid_at = stamp; doc.sent_at ||= stamp; }
         if (status !== "paid") doc.paid_at = null;
         if (status === "void" && doc.kind === "invoice") {
@@ -441,7 +511,50 @@ export async function updateDocument(id: string, input: Record<string, unknown>)
         }
         doc.status = status;
       }
+      if (notes !== undefined) doc.notes = notes;
+      if (editsLines) {
+        if (doc.status !== "draft") throw new Conflict(`${doc.number} is ${doc.status}; move it back to draft to change it`);
+        if (issued !== undefined) doc.issued_on = issued;
+        if (due !== undefined && doc.kind === "invoice") doc.due_on = due || null;
+        const drop = new Set(remove);
+        for (const wid of remove) {
+          const w = s.billing.work.find((x) => x.id === wid);
+          if (w && w.invoice_id === doc.id) { w.status = "unbilled"; w.invoice_id = null; w.updated_at = stamp; }
+        }
+        const keep = doc.lines.map((l) => l.work_id).filter((wid) => !drop.has(wid));
+        for (const wid of add) {
+          if (keep.includes(wid)) continue;
+          const w = s.billing.work.find((x) => x.id === wid);
+          if (!w) throw new NotFound(`no work item ${wid}`);
+          if (w.project_id !== doc.project_id) throw new Invalid("one client per document; that work is on another project");
+          if (w.status !== "unbilled") throw new Conflict(`"${w.title}" is ${w.status}, not unbilled`);
+          if (doc.kind === "invoice") { w.status = "invoiced"; w.invoice_id = doc.id; w.updated_at = stamp; }
+          keep.push(wid);
+        }
+        if (!keep.length) throw new Invalid(`${doc.number} needs at least one line; delete the draft instead`);
+        const items = keep.map((wid) => s.billing.work.find((w) => w.id === wid)).filter((w): w is WorkItem => !!w);
+        doc.lines = docLines(items);
+        doc.total = docTotal(doc.lines);
+      } else if (doc.status === "draft") {
+        refreshDrafts(s, new Set(doc.lines.map((l) => l.work_id)));
+      }
       return doc;
+    }
+  );
+}
+
+/** Delete a draft outright. Its invoice work goes back to unbilled; sent paperwork can only be voided. */
+export async function deleteDocument(id: string): Promise<{ deleted: string; number: string }> {
+  return mutate(
+    (r) => `Billing: delete draft ${r.number}`,
+    (s) => {
+      const doc = s.billing.documents.find((d) => d.id === id);
+      if (!doc) throw new NotFound(`no estimate or invoice ${id}`);
+      if (doc.status !== "draft") throw new Conflict(`${doc.number} is ${doc.status}; only a draft can be deleted (void it instead)`);
+      const stamp = now();
+      for (const w of s.billing.work) if (w.invoice_id === doc.id) { w.status = "unbilled"; w.invoice_id = null; w.updated_at = stamp; }
+      s.billing.documents = s.billing.documents.filter((d) => d.id !== id);
+      return { deleted: id, number: doc.number };
     }
   );
 }

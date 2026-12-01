@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { BillingState, SyncResult } from "@/lib/billing";
 import {
   countsSummary,
@@ -17,6 +17,7 @@ import {
 import { projectHref } from "@/lib/taskMap";
 import { Chip, api, btnGhost, btnPrimary, inputBase } from "@/components/ProjectBits";
 import { useToast } from "@/components/Toast";
+import WorkEditor from "./WorkEditor";
 
 const day = (iso: string) => iso.slice(0, 10);
 
@@ -71,6 +72,7 @@ export default function BillingClient({ initial }: { initial: BillingState }) {
           client={c}
           projectName={name(c.project_id)}
           work={state.work.filter((w) => w.project_id === c.project_id)}
+          docs={state.documents}
           syncing={syncing}
           onSync={() => sync(false)}
           onChange={() => router.refresh()}
@@ -207,9 +209,12 @@ function ClientRow({ client, projectName, onChange }: { client: Client; projectN
   );
 }
 
-function ClientWork({ client, projectName, work, syncing, onSync, onChange }: {
-  client: Client; projectName: string; work: WorkItem[]; syncing: boolean; onSync: () => void; onChange: () => void;
+function ClientWork({ client, projectName, work, docs, syncing, onSync, onChange }: {
+  client: Client; projectName: string; work: WorkItem[]; docs: BillingDoc[]; syncing: boolean; onSync: () => void; onChange: () => void;
 }) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const docOf = (w: WorkItem) => (w.invoice_id ? docs.find((d) => d.id === w.invoice_id) : undefined);
+  const canEdit = (w: WorkItem) => w.status !== "invoiced" || docOf(w)?.status === "draft";
   const router = useRouter();
   const { toast } = useToast();
   const [showAll, setShowAll] = useState(false);
@@ -273,7 +278,8 @@ function ClientWork({ client, projectName, work, syncing, onSync, onChange }: {
             </thead>
             <tbody>
               {rows.map((w) => (
-                <tr key={w.id} className={`border-t border-line align-top ${w.status === "unbilled" ? "" : "text-fg-dim"}`}>
+                <Fragment key={w.id}>
+                <tr className={`border-t border-line align-top ${w.status === "unbilled" ? "" : "text-fg-dim"}`}>
                   <td className="py-2 pr-2">
                     {w.status === "unbilled" ? <input type="checkbox" checked={selected.has(w.id)} onChange={() => toggle(w.id)} aria-label={`Select ${w.title}`} /> : null}
                   </td>
@@ -285,7 +291,7 @@ function ClientWork({ client, projectName, work, syncing, onSync, onChange }: {
                   <td className="py-2 pr-3 text-right text-xs whitespace-nowrap">{w.kind === "expense" ? "cost" : hoursLabel(w.estimate_hours)}</td>
                   <td className="py-2 pr-3 text-right">
                     {w.kind === "expense" ? (
-                      <span className="text-xs text-fg-dim">none</span>
+                      <span className="text-xs text-fg-dim">cost</span>
                     ) : w.status === "unbilled" ? (
                       <input
                         value={hours[w.id] ?? String(w.hours)}
@@ -304,9 +310,22 @@ function ClientWork({ client, projectName, work, syncing, onSync, onChange }: {
                   <td className="py-2 text-right whitespace-nowrap">
                     {w.status === "unbilled" ? <button onClick={() => patch([{ id: w.id, status: "excluded" }])} className={btnGhost}>Exclude</button> : null}
                     {w.status === "excluded" ? <button onClick={() => patch([{ id: w.id, status: "unbilled" }])} className={btnGhost}>Include</button> : null}
-                    {w.status === "invoiced" && w.invoice_id ? <Link href={`/billing/${w.invoice_id}`} className={btnGhost}>Invoiced</Link> : null}
+                    {w.status === "invoiced" && w.invoice_id ? (
+                      <Link href={`/billing/${w.invoice_id}`} className={btnGhost}>
+                        {docOf(w) ? `${docOf(w)!.number}${docOf(w)!.status === "draft" ? " (draft)" : ""}` : "Invoiced"}
+                      </Link>
+                    ) : null}
+                    {canEdit(w) ? <button onClick={() => setEditing(editing === w.id ? null : w.id)} className={btnGhost}>{editing === w.id ? "Close" : "Edit"}</button> : null}
                   </td>
                 </tr>
+                {editing === w.id ? (
+                  <tr>
+                    <td colSpan={7}>
+                      <WorkEditor item={w} onDone={(changed) => { setEditing(null); if (changed) onChange(); }} />
+                    </td>
+                  </tr>
+                ) : null}
+                </Fragment>
               ))}
             </tbody>
           </table>
