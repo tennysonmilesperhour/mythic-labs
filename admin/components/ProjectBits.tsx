@@ -221,7 +221,7 @@ export function TagInput({
           }}
           onBlur={() => draft && add(draft)}
           placeholder={placeholder}
-          className="flex-1 min-w-[8rem] bg-transparent outline-none font-mono text-xs text-fg placeholder:text-fg-ghost py-0.5"
+          className="flex-1 min-w-32 bg-transparent outline-hidden font-mono text-xs text-fg placeholder:text-fg-ghost py-0.5"
         />
         <datalist id={listId}>
           {unused.map((s) => (
@@ -287,7 +287,7 @@ export function InlineText({
     autoFocus: true,
     value: draft,
     onBlur: commit,
-    className: `w-full bg-bg/80 border border-accent outline-none px-1 ${className}`,
+    className: `w-full bg-bg/80 border border-accent outline-hidden px-1 ${className}`,
   };
   return multiline ? (
     <textarea
@@ -312,7 +312,7 @@ export function InlineText({
 }
 
 export const inputBase =
-  "bg-bg/70 border border-line px-3 py-2 text-sm text-fg placeholder:text-fg-ghost focus:outline-none focus:border-accent";
+  "bg-bg/70 border border-line px-3 py-2 text-sm text-fg placeholder:text-fg-ghost focus:outline-hidden focus:border-accent";
 
 export const inputCls = `${inputBase} w-full`;
 

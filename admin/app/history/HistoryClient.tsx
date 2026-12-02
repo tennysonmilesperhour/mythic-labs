@@ -91,7 +91,7 @@ export default function HistoryClient({ commits, projects, projectId }: { commit
                   return (
                     <li key={c.sha} className={`flex flex-wrap md:flex-nowrap items-baseline gap-3 px-4 py-2.5 ${shown?.sha === c.sha ? "bg-[rgba(139,115,85,0.08)]" : ""}`}>
                       <span className="font-mono text-[0.58rem] text-fg-ghost shrink-0 w-14" title={c.sha}>{c.sha.slice(0, 7)}</span>
-                      <span className="flex-1 min-w-[12rem] text-[0.88rem] text-fg">
+                      <span className="flex-1 min-w-48 text-[0.88rem] text-fg">
                         {head}
                         {rest.filter(Boolean).length ? <span className="block font-mono text-[0.58rem] text-fg-ghost truncate">{rest.filter(Boolean).join(" ")}</span> : null}
                       </span>

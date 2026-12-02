@@ -92,7 +92,7 @@ export default function ProjectDetailClient({
     if (!focusEntry) return;
     const el = document.getElementById(`entry-${focusEntry}`);
     el?.scrollIntoView({ block: "center", behavior: "smooth" });
-    el?.classList.add("outline", "outline-1", "outline-accent");
+    el?.classList.add("outline-solid", "outline-1", "outline-accent");
   }, [focusEntry]);
   const [error, setError] = useState<string | null>(null);
 
@@ -155,7 +155,7 @@ export default function ProjectDetailClient({
 
       <div className="flex flex-wrap items-start justify-between gap-6 mb-4">
         <div className="min-w-0 flex-1">
-          <h1 className="serif-display text-[2.4rem] md:text-[3.4rem] leading-[1] mb-3">
+          <h1 className="serif-display text-[2.4rem] md:text-[3.4rem] leading-none mb-3">
             <InlineText value={project.name} onSave={(v) => v && patchProject({ name: v })} />
           </h1>
           <div className="flex flex-wrap items-center gap-3 font-mono text-[0.65rem] text-fg-dim">
@@ -241,7 +241,7 @@ export default function ProjectDetailClient({
           <select
             value={project.priority}
             onChange={(e) => patchProject({ priority: e.target.value as Project["priority"] })}
-            className="bg-transparent text-xs text-fg outline-none"
+            className="bg-transparent text-xs text-fg outline-hidden"
           >
             {PRIORITIES.map((p) => (
               <option key={p}>{p}</option>
@@ -342,7 +342,7 @@ export function DateInput({
       type="date"
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value || null)}
-      className="bg-transparent text-[0.78rem] text-fg-dim outline-none w-[6.8rem]"
+      className="bg-transparent text-[0.78rem] text-fg-dim outline-hidden w-[6.8rem]"
     />
   );
 }
@@ -453,7 +453,7 @@ function SetupTab({
         </div>
       </Section>
       <Section title="Overview" hint="Longer description: scope, audience, constraints. Click to edit.">
-        <div className="text-[0.9rem] leading-[1.7] text-fg-dim border border-line bg-bg/70 p-3 min-h-[6rem]">
+        <div className="text-[0.9rem] leading-[1.7] text-fg-dim border border-line bg-bg/70 p-3 min-h-24">
           <EditableMarkdown
             value={project.description}
             placeholder="Describe the project… (Markdown)"
@@ -466,7 +466,7 @@ function SetupTab({
           title="Build instructions for agents"
           hint="Everything an autonomous agent needs to work without asking: setup, branch and PR rules, how to test, definition of done, what never to touch. Included in every agent brief and API response."
         >
-          <div className="text-[0.85rem] leading-[1.7] text-fg-dim border border-line bg-bg/70 p-3 min-h-[8rem] font-mono">
+          <div className="text-[0.85rem] leading-[1.7] text-fg-dim border border-line bg-bg/70 p-3 min-h-32 font-mono">
             <InlineText
               multiline
               value={project.agent_instructions}
@@ -609,7 +609,7 @@ function AgentsTab({ store }: { store: Store }) {
             </option>
           ))}
         </select>
-        <div className="max-h-[36rem] overflow-y-auto">
+        <div className="max-h-144 overflow-y-auto">
           <CopyBlock text={brief} />
         </div>
       </Section>
@@ -628,7 +628,7 @@ function AgentsTab({ store }: { store: Store }) {
           <CopyBlock text={api} />
         </Section>
         <Section title="PROJECT.md" hint="The whole project as Markdown. Commit it to the repo or attach it as context.">
-          <div className="max-h-[24rem] overflow-y-auto">
+          <div className="max-h-96 overflow-y-auto">
             <CopyBlock text={markdown} />
           </div>
           <button

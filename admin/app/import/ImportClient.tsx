@@ -235,7 +235,7 @@ export default function ImportClient({ projects }: { projects: ImportProjectStat
           <button type="button" className="mono-label text-accent hover:text-fg" onClick={() => setRaw(JSON.stringify(template, null, 2))}>Load schema example</button>
         </div>
         <p className="text-fg-ghost text-xs leading-relaxed mb-4">Use explicit project source keys or owner/repo mappings. Each task must have a stable source key and a clear project key. Do not include secrets, customer identities, account identifiers, or raw private messages.</p>
-        <textarea value={raw} onChange={(e) => { setRaw(e.target.value); setMessage(""); }} spellCheck={false} aria-label="Sanitized import JSON" placeholder="Paste the reviewed mythic-import-v1 JSON manifest" className="w-full min-h-[24rem] border border-line bg-bg p-4 text-xs leading-relaxed text-fg outline-none focus:border-accent" />
+        <textarea value={raw} onChange={(e) => { setRaw(e.target.value); setMessage(""); }} spellCheck={false} aria-label="Sanitized import JSON" placeholder="Paste the reviewed mythic-import-v1 JSON manifest" className="w-full min-h-96 border border-line bg-bg p-4 text-xs leading-relaxed text-fg outline-hidden focus:border-accent" />
       </section>
 
       {plan ? <section className="border border-line p-4 md:p-6">

@@ -63,7 +63,7 @@ export default function DraftEditor({ doc, lineItems, unbilled }: { doc: Billing
             <li key={w.id} className="py-2 text-sm">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-xs w-24">{day(w.merged_at)}</span>
-                <span className="flex-1 min-w-[10rem]">{w.title}</span>
+                <span className="flex-1 min-w-40">{w.title}</span>
                 <span className="font-mono text-xs">{w.kind === "expense" ? "cost" : hoursLabel(w.hours)}</span>
                 <span className="font-mono text-xs w-20 text-right">{money(itemAmount(w))}</span>
                 <button onClick={() => setEditing(editing === w.id ? null : w.id)} className={btnGhost}>{editing === w.id ? "Close" : "Edit"}</button>
@@ -85,7 +85,7 @@ export default function DraftEditor({ doc, lineItems, unbilled }: { doc: Billing
                   <label className="flex flex-wrap items-center gap-3 text-sm">
                     <input type="checkbox" checked={adding.has(w.id)} onChange={() => toggle(w.id)} />
                     <span className="font-mono text-xs w-24">{day(w.merged_at)}</span>
-                    <span className="flex-1 min-w-[10rem]">{w.title}</span>
+                    <span className="flex-1 min-w-40">{w.title}</span>
                     <span className="font-mono text-xs">{money(itemAmount(w))}</span>
                   </label>
                 </li>

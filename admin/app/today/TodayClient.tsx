@@ -274,7 +274,7 @@ export default function TodayClient({ hub, suggestions, day }: { hub: Hub; sugge
                     aria-label={`Mark ${t.title} done`}
                   />
                   <span className="font-mono text-[0.55rem] text-accent w-4 shrink-0">{t.priority === "medium" ? "" : PRIORITY_MARK[t.priority]}</span>
-                  <Link href={taskHref(t.id)} className="flex-1 min-w-[12rem] text-[0.92rem] text-fg hover:text-accent truncate">
+                  <Link href={taskHref(t.id)} className="flex-1 min-w-48 text-[0.92rem] text-fg hover:text-accent truncate">
                     {t.title}
                     <span className="font-mono text-[0.58rem] text-fg-ghost">
                       {" · "}
@@ -384,7 +384,7 @@ function Stat({ label, value, sub, editable, onChange, warn }: { label: string; 
           max={100}
           value={value}
           onChange={(e) => onChange?.(Math.max(1, Number(e.target.value) || 1))}
-          className="serif-display text-[1.8rem] leading-none mt-2 tnum bg-transparent w-20 outline-none border-b border-transparent focus:border-accent"
+          className="serif-display text-[1.8rem] leading-none mt-2 tnum bg-transparent w-20 outline-hidden border-b border-transparent focus:border-accent"
           aria-label="Daily capacity in points"
         />
       ) : (

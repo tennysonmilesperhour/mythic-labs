@@ -157,7 +157,7 @@ export default function ApprovalsClient({ initial, projects }: { initial: Approv
             </option>
           ))}
         </select>
-        <select value={project} onChange={(e) => setProject(e.target.value)} className={`${inputBase} max-w-[14rem]`} aria-label="Project">
+        <select value={project} onChange={(e) => setProject(e.target.value)} className={`${inputBase} max-w-56`} aria-label="Project">
           <option value="">every project</option>
           {projects.filter((p) => items.some((i) => i.project_id === p.id)).map((p) => (
             <option key={p.id} value={p.id}>
@@ -213,7 +213,7 @@ export default function ApprovalsClient({ initial, projects }: { initial: Approv
                 >
                   <div className="flex flex-wrap md:flex-nowrap items-start gap-x-3 gap-y-2">
                     <input type="checkbox" checked={sel} onChange={() => toggle(i.key)} className="mt-1 shrink-0" aria-label={`Select ${i.title}`} />
-                    <div className="flex-1 min-w-[12rem]">
+                    <div className="flex-1 min-w-48">
                       <div className="flex flex-wrap items-baseline gap-2">
                         <Link href={i.href} className="text-[0.92rem] text-fg hover:text-accent">
                           {i.title}
@@ -257,7 +257,7 @@ export default function ApprovalsClient({ initial, projects }: { initial: Approv
                               if (e.key === "Escape") setSendingBack(null);
                             }}
                             placeholder="What should the agent fix? (optional)"
-                            className={`${inputBase} flex-1 min-w-[14rem]`}
+                            className={`${inputBase} flex-1 min-w-56`}
                             aria-label="Note for the agent"
                           />
                           <button onClick={() => run([i], "reject")} className={btnPrimary} disabled={busy}>
@@ -274,7 +274,7 @@ export default function ApprovalsClient({ initial, projects }: { initial: Approv
                         <select
                           value={projectFor[i.key] ?? i.project_id ?? ""}
                           onChange={(e) => setProjectFor((x) => ({ ...x, [i.key]: e.target.value }))}
-                          className={`${inputBase} max-w-[12rem] ${i.needs_project && !projectFor[i.key] ? "border-accent" : ""}`}
+                          className={`${inputBase} max-w-48 ${i.needs_project && !projectFor[i.key] ? "border-accent" : ""}`}
                           aria-label="Project"
                         >
                           <option value="">Project…</option>
@@ -301,7 +301,7 @@ export default function ApprovalsClient({ initial, projects }: { initial: Approv
       ))}
 
       {selected.size ? (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass border border-line shadow-[var(--shadow-lifted)] px-4 py-3 flex flex-wrap items-center gap-2 font-mono text-[0.62rem] max-w-[calc(100vw-2rem)]">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass border border-line shadow-(--shadow-lifted) px-4 py-3 flex flex-wrap items-center gap-2 font-mono text-[0.62rem] max-w-[calc(100vw-2rem)]">
           <span className="text-fg mr-2 tnum">{selected.size} selected</span>
           <button onClick={() => run(selectedItems, "approve")} className={btnPrimary} disabled={busy}>
             Approve {selectedItems.length}

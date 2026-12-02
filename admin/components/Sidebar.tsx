@@ -56,7 +56,7 @@ export default function Sidebar() {
   const [theme, toggleTheme] = useTheme();
 
   return (
-    <aside className="glass fixed left-0 top-0 h-screen w-64 border-r border-line hidden md:flex flex-col z-30 print:!hidden">
+    <aside className="glass fixed left-0 top-0 h-screen w-64 border-r border-line hidden md:flex flex-col z-30 print:hidden!">
       <div className="px-8 pt-8 pb-6 border-b border-line">
         <div className="flex items-center gap-3 mb-4">
           <GlyphMark size={16} className="text-accent" />

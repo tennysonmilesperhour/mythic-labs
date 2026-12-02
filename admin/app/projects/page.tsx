@@ -25,7 +25,7 @@ export default async function ProjectsPage({
       <div className="hairline-accent mb-6">
         <span className="mono-label">01 · Projects</span>
       </div>
-      <h1 className="serif-display text-[2.2rem] md:text-[3rem] leading-[1] mb-6">
+      <h1 className="serif-display text-[2.2rem] md:text-[3rem] leading-none mb-6">
         Everything you&apos;re building
       </h1>
 

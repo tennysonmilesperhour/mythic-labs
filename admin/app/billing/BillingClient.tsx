@@ -284,7 +284,7 @@ function ClientWork({ client, projectName, work, docs, syncing, onSync, onChange
                     {w.status === "unbilled" ? <input type="checkbox" checked={selected.has(w.id)} onChange={() => toggle(w.id)} aria-label={`Select ${w.title}`} /> : null}
                   </td>
                   <td className="py-2 pr-3 text-xs whitespace-nowrap">{day(w.merged_at)}</td>
-                  <td className="py-2 pr-3 min-w-[14rem]">
+                  <td className="py-2 pr-3 min-w-56">
                     {w.pr_url ? <a href={w.pr_url} target="_blank" rel="noreferrer" className="hover:text-accent">#{w.pr_number} {w.title}</a> : <span>{w.title}</span>}
                     <div className="text-[0.7rem] text-fg-dim mt-0.5">{countsSummary(w.counts)}{w.note ? ` · ${w.note}` : ""}</div>
                   </td>
@@ -380,7 +380,7 @@ function AddTime({ projectId, onAdded }: { projectId: string; onAdded: () => voi
         <option value="work">Time</option>
         <option value="expense">Cost</option>
       </select>
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "expense" ? "What the cost is, e.g. November hosting" : "What you did"} className={`${inputBase} flex-1 min-w-[12rem]`} aria-label="Work description" />
+      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "expense" ? "What the cost is, e.g. November hosting" : "What you did"} className={`${inputBase} flex-1 min-w-48`} aria-label="Work description" />
       <input value={hours} onChange={(e) => setHours(e.target.value)} placeholder={kind === "expense" ? "$" : "Hours"} inputMode="decimal" className={`${inputBase} w-20`} aria-label={kind === "expense" ? "Amount" : "Hours"} />
       <input value={date} onChange={(e) => setDate(e.target.value)} type="date" className={inputBase} aria-label="Date" />
       <button onClick={add} disabled={busy || !title.trim() || !hours} className={btnGhost}>{kind === "expense" ? "Add cost" : "Add time"}</button>

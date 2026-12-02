@@ -192,7 +192,7 @@ export default function ReposClient({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="search by name…"
-            className="w-full bg-transparent border-0 outline-none text-xs text-fg placeholder:text-fg-ghost py-3"
+            className="w-full bg-transparent border-0 outline-hidden text-xs text-fg placeholder:text-fg-ghost py-3"
           />
         </div>
         <button
@@ -215,7 +215,7 @@ export default function ReposClient({
             onChange={(e) => setInput(e.target.value)}
             rows={4}
             placeholder={"owner/repo\nhttps://github.com/owner/another-repo\n…"}
-            className="w-full bg-bg/70 border border-line p-3 text-sm leading-relaxed text-fg placeholder:text-fg-ghost focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-glow)] transition"
+            className="w-full bg-bg/70 border border-line p-3 text-sm leading-relaxed text-fg placeholder:text-fg-ghost focus:outline-hidden focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-glow)] transition"
             style={{ transition: "border-color var(--motion-base) var(--ease-mythic), box-shadow var(--motion-base) var(--ease-mythic)" }}
           />
           <div className="flex items-center justify-between mt-3">
@@ -385,7 +385,7 @@ function RepoCard({
   return (
     <div
       id={`repo-${repo.id}`}
-      className="accent-sweep border border-line bg-bg/80 p-4 flex flex-col gap-3 h-full ease-mythic scroll-mt-24 target:outline target:outline-1 target:outline-accent"
+      className="accent-sweep border border-line bg-bg/80 p-4 flex flex-col gap-3 h-full ease-mythic scroll-mt-24 target:outline-solid target:outline-1 target:outline-accent"
       style={{ transition: "background-color var(--motion-base) var(--ease-mythic)" }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -411,7 +411,7 @@ function RepoCard({
                 href={githubRepoUrl(repo.owner, repo.repo, `/tree/${repo.default_branch}`)}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-[0.6rem] text-fg-ghost tracking-[0.1em] hover:text-accent"
+                className="font-mono text-[0.6rem] text-fg-ghost tracking-widest hover:text-accent"
               >
                 {repo.default_branch}
               </a>
@@ -462,7 +462,7 @@ function RepoCard({
             >
               {on ? (
                 <span
-                  className="absolute -left-[3px] top-1/2 -translate-y-1/2 h-2 w-[2px] bg-accent"
+                  className="absolute left-[-3px] top-1/2 -translate-y-1/2 h-2 w-[2px] bg-accent"
                   aria-hidden="true"
                 />
               ) : null}
@@ -477,7 +477,7 @@ function RepoCard({
           href={githubBlobUrl(repo.owner, repo.repo, ".claude/settings.json")}
           target="_blank"
           rel="noreferrer"
-          className={`font-mono text-[0.6rem] truncate flex-1 min-w-0 tracking-[0.1em] hover:text-accent ${statusTone}`}
+          className={`font-mono text-[0.6rem] truncate flex-1 min-w-0 tracking-widest hover:text-accent ${statusTone}`}
           title={statusText ? `${statusText} · open .claude/settings.json on GitHub` : "Open this repo's .claude/settings.json on GitHub"}
         >
           {statusText || (

@@ -594,7 +594,7 @@ function Source({
           {ok ? okLabel : offLabel}
         </span>
       </div>
-      <p className="font-mono text-[0.62rem] text-fg-dim leading-relaxed break-words">{detail}</p>
+      <p className="font-mono text-[0.62rem] text-fg-dim leading-relaxed wrap-break-word">{detail}</p>
       {fix ? <p className="font-mono text-[0.6rem] text-fg-ghost leading-relaxed mt-1.5">{fix}</p> : null}
       {ok ? null : <p className="font-medium text-[0.68rem] uppercase tracking-[0.08em] text-accent mt-2">Fix it step by step →</p>}
     </Link>

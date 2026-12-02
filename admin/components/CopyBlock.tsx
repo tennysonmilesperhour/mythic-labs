@@ -17,7 +17,7 @@ export default function CopyBlock({ text }: { text: string }) {
 
   return (
     <div className="relative group">
-      <pre className="bg-bg/80 border border-line px-4 py-3 pr-20 font-mono text-[0.72rem] leading-[1.7] text-fg whitespace-pre-wrap [overflow-wrap:anywhere]">
+      <pre className="bg-bg/80 border border-line px-4 py-3 pr-20 font-mono text-[0.72rem] leading-[1.7] text-fg whitespace-pre-wrap wrap-anywhere">
         {text}
       </pre>
       <button
