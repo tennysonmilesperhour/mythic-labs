@@ -144,7 +144,7 @@ export default function Markdown({ text, className = "" }: { text: string; class
           }
           case "code":
             return (
-              <pre key={i} className="font-mono text-[0.78em] leading-relaxed bg-bg/80 border border-line px-3 py-2 my-2 whitespace-pre-wrap [overflow-wrap:anywhere]">
+              <pre key={i} className="font-mono text-[0.78em] leading-relaxed bg-bg/80 border border-line px-3 py-2 my-2 whitespace-pre-wrap wrap-anywhere">
                 {b.lines.join("\n")}
               </pre>
             );
@@ -220,7 +220,7 @@ export function EditableMarkdown({ value, onSave, placeholder = "Click to writeâ
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) commit();
         }}
         rows={rows ?? Math.min(24, Math.max(4, draft.split("\n").length + 1))}
-        className={`w-full bg-bg/80 border border-accent outline-none px-2 py-1 text-[0.85em] leading-relaxed ${className}`}
+        className={`w-full bg-bg/80 border border-accent outline-hidden px-2 py-1 text-[0.85em] leading-relaxed ${className}`}
       />
     );
   }

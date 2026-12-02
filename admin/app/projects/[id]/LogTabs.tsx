@@ -175,7 +175,7 @@ export function ChangelogTab({ store }: { store: Store }) {
                     <select
                       value={e.change_type ?? "changed"}
                       onChange={(ev) => patch(e.id, { change_type: ev.target.value as ChangeType })}
-                      className="font-medium text-[0.68rem] uppercase tracking-[0.08em] text-accent bg-transparent outline-none w-20 shrink-0"
+                      className="font-medium text-[0.68rem] uppercase tracking-[0.08em] text-accent bg-transparent outline-hidden w-20 shrink-0"
                     >
                       {CHANGE_TYPES.map((c) => (
                         <option key={c}>{c}</option>
@@ -439,7 +439,7 @@ export function DecisionsTab({ store }: { store: Store }) {
                 <select
                   value={e.decision_status ?? "accepted"}
                   onChange={(ev) => patch(e.id, { decision_status: ev.target.value as DecisionStatus })}
-                  className="bg-transparent outline-none uppercase"
+                  className="bg-transparent outline-hidden uppercase"
                 >
                   {DECISION_STATUSES.map((s) => (
                     <option key={s}>{s}</option>
@@ -634,7 +634,7 @@ export function ActivityTab({ store }: { store: Store }) {
     <ol className="relative border-l border-line ml-2">
       {feed.map((r, i) => (
         <li key={i} className="pl-6 py-2 relative flex items-baseline gap-4">
-          <span className={`absolute -left-[4px] top-[0.85rem] h-[7px] w-[7px] rounded-full ${r.kind === "status" || r.kind === "milestone" ? "bg-accent" : "bg-fg-ghost"}`} />
+          <span className={`absolute left-[-4px] top-[0.85rem] h-[7px] w-[7px] rounded-full ${r.kind === "status" || r.kind === "milestone" ? "bg-accent" : "bg-fg-ghost"}`} />
           <span className="font-mono text-[0.58rem] text-fg-ghost w-28 shrink-0" title={new Date(r.at).toLocaleString()}>
             {fmtDate(r.at)}
           </span>

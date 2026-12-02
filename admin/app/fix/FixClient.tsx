@@ -477,7 +477,7 @@ function TaskList({ tasks, all, title }: { tasks: Task[]; all: Task[]; title?: s
             <li key={t.id}>
               <Link href={taskHref(t.id, t.status === "blocked" ? "blocked" : undefined)} className="flex items-baseline gap-3 py-1.5 border-b border-line hover:text-accent">
                 <span className="flex-1 min-w-0 truncate text-[0.88rem]">{t.title}</span>
-                <span className="font-mono text-[0.58rem] text-fg-ghost shrink-0 max-w-[14rem] truncate">{t.agent && t.agent !== ME ? (
+                <span className="font-mono text-[0.58rem] text-fg-ghost shrink-0 max-w-56 truncate">{t.agent && t.agent !== ME ? (
                     <>
                       <SubLink href={facetHref("agent", t.agent)}>@{t.agent}</SubLink>
                       {" · "}

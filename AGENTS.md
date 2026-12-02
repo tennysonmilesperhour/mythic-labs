@@ -45,7 +45,7 @@ The same rule applies to `lib/insights.ts` (throughput, cycle time, velocity, fo
 
 `components/CommandLayer.tsx` owns the command palette, quick capture, the shortcut sheet and the `g`-chords, and is mounted in the root layout. Pages with task lists use `components/useListKeys.ts` for `j`/`k` and single-key actions; keep the keys consistent with the sheet in `CommandLayer`. Toasts come from `components/Toast.tsx` (`useToast()`), and destructive actions should offer undo through it (deletes return what was removed; `POST /api/tasks/restore` puts it back; finishing returns `spawned`, and `POST /api/tasks/:id/reopen` undoes it). An undo is one request, so it is one commit. The `g`-chord is shared state in `components/chord.ts`; `useListKeys` is off while a chord is armed. After a write that changes what the palette would find, call `invalidateIndex()`.
 
-Colors are CSS variables (`app/globals.css`) consumed through Tailwind's config; never hard-code a hex color in a component. Both themes must work: check `[data-theme="dark"]` when adding surfaces.
+Colors are CSS variables (`app/globals.css`) exposed to Tailwind by the `@theme` block in the same file; never hard-code a hex color in a component. Both themes must work: check `[data-theme="dark"]` when adding surfaces.
 
 ## Agent API
 

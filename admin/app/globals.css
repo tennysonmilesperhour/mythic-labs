@@ -1,6 +1,78 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/*
+  Tailwind tokens. Every color comes from a CSS variable so the dark theme
+  ([data-theme="dark"] below) restyles the whole app without touching
+  components. `inline` puts the variable reference straight into each utility,
+  and Tailwind mixes in opacity for modifiers like bg-bg/70.
+*/
+@theme inline {
+  --color-bg: rgb(var(--bg-rgb));
+  --color-bg-warm: rgb(var(--bg-warm-rgb));
+  --color-bg-deep: rgb(var(--bg-deep-rgb));
+  --color-fg: rgb(var(--fg-rgb));
+  --color-fg-dim: rgb(var(--fg-dim-rgb));
+  --color-fg-ghost: rgb(var(--fg-ghost-rgb));
+  --color-accent: rgb(var(--accent-rgb));
+  --color-accent-light: rgb(var(--accent-light-rgb));
+  --color-line: var(--hairline);
+  --color-line-soft: var(--hairline-soft);
+}
+
+@theme {
+  --font-display: Fraunces, Georgia, serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /*
+    Tailwind 3 line heights. v4 uses ratios, which children with a smaller
+    arbitrary size (text-[0.68rem] inside text-sm) inherit and shrink; v3's
+    fixed lengths kept rows, chips and buttons at their designed height.
+  */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-4xl--line-height: 2.5rem;
+}
+
+/*
+  Tailwind 3 defaults that Tailwind 4 changed, kept so the dashboard looks the
+  same: borders without a color class were gray-200 (v4 uses currentcolor),
+  placeholders were gray-400, buttons showed a pointer, table cells and
+  options kept the browser's padding (v4 resets every element to zero), and
+  date fields kept the browser's height.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: #e5e7eb;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  th,
+  td {
+    padding: 1px;
+  }
+  option {
+    padding: 0 2px 1px;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: revert;
+  }
+}
 
 /*
   Colors live in RGB triplets so Tailwind can add opacity (bg-bg/70) and so the
@@ -66,65 +138,72 @@
   --shadow-glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.2), 0 0 24px rgb(var(--accent-rgb) / 0.1);
 }
 
-html,
-body {
-  background: var(--bg);
-  color: var(--fg);
-  -webkit-font-smoothing: antialiased;
-}
+/*
+  Element defaults sit in the base layer: in Tailwind 4, unlayered CSS beats
+  every utility, so these would otherwise override classes like text-fg-dim
+  on a button.
+*/
+@layer base {
+  html,
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* Form controls pick up the theme instead of the browser default white. */
-input,
-textarea,
-select,
-button {
-  color: inherit;
-}
-select {
-  -webkit-appearance: none;
-  appearance: none;
-  padding-right: 2.25rem !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23948b7e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.85rem center;
-  background-size: 12px 12px;
-}
-select option {
-  background: var(--bg);
-  color: var(--fg);
-}
-input[type="date"],
-input[type="checkbox"] {
-  accent-color: var(--accent);
-}
+  /* Form controls pick up the theme instead of the browser default white. */
+  input,
+  textarea,
+  select,
+  button {
+    color: inherit;
+  }
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.25rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23948b7e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 12px;
+  }
+  select option {
+    background: var(--bg);
+    color: var(--fg);
+  }
+  input[type="date"],
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
 
-body {
-  font-family: Inter, system-ui, sans-serif;
-  font-weight: 400;
-  font-feature-settings: "cv11", "ss01";
-  line-height: 1.55;
-  overflow-x: hidden;
-}
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 400;
+    font-feature-settings: "cv11", "ss01";
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
 
-::selection {
-  background: var(--accent);
-  color: var(--bg);
-}
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--fg-rgb) / 0.12);
-  border-radius: 6px;
-  border: 2px solid var(--bg);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--fg-rgb) / 0.2);
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--fg-rgb) / 0.12);
+    border-radius: 6px;
+    border: 2px solid var(--bg);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--fg-rgb) / 0.2);
+  }
 }
 
 /* ─────────── Typographic specimens ─────────── */

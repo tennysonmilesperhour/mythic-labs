@@ -26,7 +26,7 @@ export default async function ImportPage() {
   return (
     <div>
       <div className="hairline-accent mb-6"><span className="mono-label">03 · Private import</span></div>
-      <h1 className="serif-display text-[2.2rem] md:text-[3rem] leading-[1] mb-4">Bring in reviewed work</h1>
+      <h1 className="serif-display text-[2.2rem] md:text-[3rem] leading-none mb-4">Bring in reviewed work</h1>
       <p className="text-fg-dim text-sm leading-relaxed max-w-3xl mb-8">
         Paste a normalized, sanitized manifest. This page previews explicit project mappings and stable source keys before writing to the private dashboard store. It creates missing categories and tasks, adds deduplicated decision/report entries, and never executes tasks.
       </p>

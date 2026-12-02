@@ -325,7 +325,7 @@ export default function PlanTab({ store }: { store: Store }) {
   const roots = children.get(null) || [];
   const sortedMs = [...milestones].sort((a, b) => a.sort_order - b.sort_order);
   const zoneCls = (id: string | null) =>
-    drag && drag.parent_id === null && over && "zone" in over && over.zone === id ? "outline outline-1 outline-accent bg-[rgba(139,115,85,0.05)]" : "";
+    drag && drag.parent_id === null && over && "zone" in over && over.zone === id ? "outline-solid outline-1 outline-accent bg-[rgba(139,115,85,0.05)]" : "";
 
   if (!milestones.length && !tasks.length) {
     return (
@@ -354,7 +354,7 @@ export default function PlanTab({ store }: { store: Store }) {
             onChange={(e) => setMsTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addMilestone()}
             placeholder="e.g. Private beta"
-            className={`${inputBase} flex-1 min-w-[12rem]`}
+            className={`${inputBase} flex-1 min-w-48`}
           />
           <input type="date" value={msDate} onChange={(e) => setMsDate(e.target.value)} className={`${inputBase} w-40`} />
           <button onClick={addMilestone} disabled={!msTitle.trim()} className={btnPrimary}>
@@ -372,7 +372,7 @@ export default function PlanTab({ store }: { store: Store }) {
           <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} />
           hide done
         </label>
-        <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="bg-bg/70 border border-line text-[0.78rem] text-fg-dim px-2 py-1 outline-none">
+        <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)} className="bg-bg/70 border border-line text-[0.78rem] text-fg-dim px-2 py-1 outline-hidden">
           <option value="">any agent</option>
           {store.agentOptions.map((a) => (
             <option key={a} value={a}>
@@ -381,7 +381,7 @@ export default function PlanTab({ store }: { store: Store }) {
           ))}
         </select>
         {labels.length ? (
-          <select value={labelFilter} onChange={(e) => setLabelFilter(e.target.value)} className="bg-bg/70 border border-line text-[0.78rem] text-fg-dim px-2 py-1 outline-none">
+          <select value={labelFilter} onChange={(e) => setLabelFilter(e.target.value)} className="bg-bg/70 border border-line text-[0.78rem] text-fg-dim px-2 py-1 outline-hidden">
             <option value="">any label</option>
             {labels.map((l) => (
               <option key={l} value={l}>
@@ -425,7 +425,7 @@ export default function PlanTab({ store }: { store: Store }) {
               <button
                 onClick={() => patchMilestone(m.id, { done: !m.done })}
                 title={m.done ? "Reopen milestone" : "Mark milestone done"}
-                className={`absolute -left-[7px] top-[0.55rem] h-[13px] w-[13px] rotate-45 border ${
+                className={`absolute left-[-7px] top-[0.55rem] h-[13px] w-[13px] rotate-45 border ${
                   m.done ? "bg-accent border-accent" : late ? "bg-fg border-fg" : "bg-bg border-accent hover:bg-accent-light"
                 }`}
               />
@@ -475,7 +475,7 @@ export default function PlanTab({ store }: { store: Store }) {
             endDrag();
           }}
         >
-          <span className="absolute -left-[5px] top-[0.6rem] h-[9px] w-[9px] rounded-full border border-fg-ghost bg-bg" />
+          <span className="absolute left-[-5px] top-[0.6rem] h-[9px] w-[9px] rounded-full border border-fg-ghost bg-bg" />
           <h3 className="serif-display text-[1.4rem] text-fg-dim mb-3">Unscheduled</h3>
           <TaskList tasks={roots.filter((t) => !t.milestone_id)} depth={0} {...rowProps} />
           <AddTask placeholder="Add a task…" onAdd={(title) => addTask({ title })} />
@@ -489,7 +489,7 @@ export default function PlanTab({ store }: { store: Store }) {
           onChange={(e) => setMsTitle(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addMilestone()}
           placeholder="e.g. Private beta"
-          className={`${inputBase} flex-1 min-w-[12rem]`}
+          className={`${inputBase} flex-1 min-w-48`}
         />
         <input type="date" value={msDate} onChange={(e) => setMsDate(e.target.value)} className={`${inputBase} w-40`} />
         <button onClick={addMilestone} disabled={!msTitle.trim()} className={btnPrimary}>
@@ -587,7 +587,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
           rp.onDropRow(t, e.clientY < r.top + r.height / 2 ? "before" : "after");
         }}
         className={`group relative flex flex-wrap md:flex-nowrap items-center gap-x-2 gap-y-1 py-1 px-1 hover:bg-[rgba(139,115,85,0.05)] ${
-          focused ? "bg-[rgba(139,115,85,0.1)] outline outline-1 outline-accent" : ""
+          focused ? "bg-[rgba(139,115,85,0.1)] outline-solid outline-1 outline-accent" : ""
         } ${dragging ? "opacity-40" : ""} ${overHere === "before" ? "border-t-2 border-accent" : overHere === "after" ? "border-b-2 border-accent" : "border-y-2 border-transparent"}`}
       >
         <span className="cursor-grab active:cursor-grabbing text-fg-ghost font-mono text-[0.7rem] opacity-0 group-hover:opacity-100 shrink-0 select-none" title="Drag to reorder" aria-hidden="true">⋮⋮</span>
@@ -609,7 +609,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
         <span className="font-mono text-[0.55rem] text-accent w-4 shrink-0" title={`${t.priority} priority`}>
           {t.priority === "medium" ? "" : PRIORITY_MARK[t.priority]}
         </span>
-        <span className={`flex-1 min-w-[10rem] text-[0.92rem] ${done ? "line-through text-fg-ghost" : "text-fg"}`}>
+        <span className={`flex-1 min-w-40 text-[0.92rem] ${done ? "line-through text-fg-ghost" : "text-fg"}`}>
           <InlineText value={t.title} onSave={(title) => title && rp.patchTask(t.id, { title })} />
         </span>
         {t.labels.slice(0, 3).map((l) => (
@@ -630,7 +630,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
           </span>
         ) : null}
         {waiting.length ? (
-          <span className="font-mono text-[0.55rem] text-fg-ghost shrink-0 max-w-[10rem] truncate" title={waiting.map((w) => w.title).join(", ")}>
+          <span className="font-mono text-[0.55rem] text-fg-ghost shrink-0 max-w-40 truncate" title={waiting.map((w) => w.title).join(", ")}>
             after{" "}
             <Link href={taskHref(waiting[0].id)} className="hover:text-accent">
               {waiting[0].title}
@@ -647,7 +647,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
         <select
           value={t.status}
           onChange={(e) => rp.patchTask(t.id, { status: e.target.value as TaskStatus })}
-          className={`font-medium text-[0.68rem] uppercase tracking-[0.12em] border px-1 py-0.5 outline-none shrink-0 ${STATUS_STYLE[t.status]}`}
+          className={`font-medium text-[0.68rem] uppercase tracking-[0.12em] border px-1 py-0.5 outline-hidden shrink-0 ${STATUS_STYLE[t.status]}`}
         >
           {TASK_STATUSES.map((s) => (
             <option key={s} value={s} className="text-fg bg-bg">
@@ -658,7 +658,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
         <select
           value={t.agent ?? ""}
           onChange={(e) => rp.patchTask(t.id, { agent: e.target.value || null })}
-          className={`text-[0.78rem] bg-transparent outline-none max-w-[8rem] shrink-0 ${
+          className={`text-[0.78rem] bg-transparent outline-hidden max-w-32 shrink-0 ${
             t.agent ? "text-accent" : "text-fg-ghost opacity-0 group-hover:opacity-100"
           }`}
           title="Assigned agent"
@@ -707,7 +707,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.58rem] text-fg-ghost py-1">
             <label className="flex items-center gap-1">
               priority
-              <select value={t.priority} onChange={(e) => rp.patchTask(t.id, { priority: e.target.value as Task["priority"] })} className="bg-transparent text-fg-dim outline-none">
+              <select value={t.priority} onChange={(e) => rp.patchTask(t.id, { priority: e.target.value as Task["priority"] })} className="bg-transparent text-fg-dim outline-hidden">
                 {["critical", "high", "medium", "low"].map((p) => (
                   <option key={p}>{p}</option>
                 ))}
@@ -715,7 +715,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
             </label>
             <label className="flex items-center gap-1">
               estimate
-              <select value={t.estimate ?? ""} onChange={(e) => rp.patchTask(t.id, { estimate: e.target.value ? Number(e.target.value) : null })} className="bg-transparent text-fg-dim outline-none">
+              <select value={t.estimate ?? ""} onChange={(e) => rp.patchTask(t.id, { estimate: e.target.value ? Number(e.target.value) : null })} className="bg-transparent text-fg-dim outline-hidden">
                 <option value="">none</option>
                 {ESTIMATES.map((n) => (
                   <option key={n} value={n}>
@@ -726,7 +726,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
             </label>
             <label className="flex items-center gap-1">
               repeats
-              <select value={t.recurrence ?? ""} onChange={(e) => rp.patchTask(t.id, { recurrence: (e.target.value || null) as Task["recurrence"] })} className="bg-transparent text-fg-dim outline-none">
+              <select value={t.recurrence ?? ""} onChange={(e) => rp.patchTask(t.id, { recurrence: (e.target.value || null) as Task["recurrence"] })} className="bg-transparent text-fg-dim outline-hidden">
                 <option value="">never</option>
                 {RECURRENCES.map((r) => (
                   <option key={r} value={r}>
@@ -752,7 +752,7 @@ function TaskRow({ task: t, depth, ...rp }: { task: Task; depth: number } & RowP
                 <select
                   value={t.milestone_id ?? ""}
                   onChange={(e) => rp.patchTask(t.id, { milestone_id: e.target.value || null })}
-                  className="bg-transparent text-fg-dim outline-none"
+                  className="bg-transparent text-fg-dim outline-hidden"
                 >
                   <option value="">unscheduled</option>
                   {rp.milestones.map((m) => (
@@ -794,7 +794,7 @@ function AddTask({ placeholder, onAdd }: { placeholder: string; onAdd: (title: s
           }
         }}
         placeholder={placeholder}
-        className="flex-1 bg-transparent outline-none text-[0.85rem] text-fg placeholder:text-fg-ghost border-b border-transparent focus:border-line py-0.5"
+        className="flex-1 bg-transparent outline-hidden text-[0.85rem] text-fg placeholder:text-fg-ghost border-b border-transparent focus:border-line py-0.5"
       />
     </div>
   );
@@ -838,7 +838,7 @@ function DependsOn({ task, allTasks, patchTask }: { task: Task } & RowProps) {
       <select
         value=""
         onChange={(e) => e.target.value && patchTask(task.id, { depends_on: [...task.depends_on, e.target.value] })}
-        className="bg-transparent text-fg-dim outline-none max-w-[14rem]"
+        className="bg-transparent text-fg-dim outline-hidden max-w-56"
       >
         <option value="">{task.depends_on.length ? "+ another" : "nothing · add"}</option>
         {options.map((o) => (

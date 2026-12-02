@@ -293,7 +293,7 @@ function ItemCard({
             <Glyph size={18} />
           </span>
           <span
-            className="font-mono text-[0.78rem] text-fg truncate tracking-[0.05em]"
+            className="font-mono text-[0.78rem] text-fg truncate tracking-wider"
             title={item.name}
           >
             {item.name}
@@ -313,7 +313,7 @@ function ItemCard({
         )}
       </p>
       <div
-        className="font-mono text-[0.55rem] text-fg-ghost mt-4 truncate tracking-[0.1em] group-hover:text-accent"
+        className="font-mono text-[0.55rem] text-fg-ghost mt-4 truncate tracking-widest group-hover:text-accent"
         title={item.path}
       >
         {item.path} ↗

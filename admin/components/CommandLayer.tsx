@@ -273,7 +273,7 @@ function Palette({ seed, onClose, onCapture }: { seed: string; onClose: () => vo
   };
 
   return (
-    <div className="glass border border-line shadow-[var(--shadow-lifted)]" role="dialog" aria-label="Command palette">
+    <div className="glass border border-line shadow-(--shadow-lifted)" role="dialog" aria-label="Command palette">
       <div className="flex items-center gap-3 border-b border-line px-4">
         <span className="font-mono text-[0.7rem] text-accent">⌕</span>
         <input
@@ -293,7 +293,7 @@ function Palette({ seed, onClose, onCapture }: { seed: string; onClose: () => vo
             }
           }}
           placeholder="Search projects, tasks, decisions… or type > for actions, # for projects"
-          className="flex-1 bg-transparent py-3.5 text-[0.95rem] text-fg placeholder:text-fg-ghost outline-none"
+          className="flex-1 bg-transparent py-3.5 text-[0.95rem] text-fg placeholder:text-fg-ghost outline-hidden"
           aria-label="Search"
         />
         <kbd className="font-mono text-[0.55rem] text-fg-ghost border border-line px-1.5 py-0.5">esc</kbd>
@@ -376,7 +376,7 @@ function Capture({ seed, onClose }: { seed: string; onClose: () => void }) {
   };
 
   return (
-    <div className="glass border border-line shadow-[var(--shadow-lifted)]" role="dialog" aria-label="Quick capture">
+    <div className="glass border border-line shadow-(--shadow-lifted)" role="dialog" aria-label="Quick capture">
       <div className="flex items-baseline justify-between px-4 pt-3">
         <span className="mono-label">Quick capture</span>
         <span className="font-mono text-[0.55rem] text-fg-ghost">⌘↵ save · esc close</span>
@@ -393,9 +393,9 @@ function Capture({ seed, onClose }: { seed: string; onClose: () => void }) {
         }}
         rows={3}
         placeholder={'What needs doing? e.g. "Fix login redirect #mythic-labs @claude-code !high due:fri ~3 +bug"\nMore lines become notes.'}
-        className="w-full bg-transparent px-4 py-3 text-[1rem] text-fg placeholder:text-fg-ghost outline-none resize-none leading-relaxed"
+        className="w-full bg-transparent px-4 py-3 text-[1rem] text-fg placeholder:text-fg-ghost outline-hidden resize-none leading-relaxed"
       />
-      <div className="flex flex-wrap items-center gap-1.5 px-4 pb-3 min-h-[1.5rem]">
+      <div className="flex flex-wrap items-center gap-1.5 px-4 pb-3 min-h-6">
         {parsed.tokens.map((t, i) => (
           <span key={i} className={`font-mono text-[0.58rem] px-1.5 py-0.5 border ${t.kind.endsWith("?") ? "border-fg text-fg" : "border-accent text-fg"}`}>
             <span className="text-fg-ghost">{t.kind.replace("?", "")} </span>
@@ -407,7 +407,7 @@ function Capture({ seed, onClose }: { seed: string; onClose: () => void }) {
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3">
         <label className="flex items-center gap-2 font-mono text-[0.6rem] text-fg-dim">
           To
-          <select value={target?.id ?? ""} onChange={(e) => setOverride(e.target.value)} className="bg-bg border border-line px-2 py-1 text-fg outline-none max-w-[14rem]" aria-label="Where to file it">
+          <select value={target?.id ?? ""} onChange={(e) => setOverride(e.target.value)} className="bg-bg border border-line px-2 py-1 text-fg outline-hidden max-w-56" aria-label="Where to file it">
             <option value="">Inbox (sort later)</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -462,7 +462,7 @@ function Help({ onClose }: { onClose: () => void }) {
     ],
   ];
   return (
-    <div className="glass border border-line shadow-[var(--shadow-lifted)] p-6" role="dialog" aria-label="Keyboard shortcuts">
+    <div className="glass border border-line shadow-(--shadow-lifted) p-6" role="dialog" aria-label="Keyboard shortcuts">
       <div className="flex items-baseline justify-between mb-5">
         <h2 className="serif-display text-[1.6rem]">Keyboard</h2>
         <button onClick={onClose} className="font-mono text-[0.6rem] text-fg-ghost hover:text-fg">esc</button>

@@ -237,18 +237,18 @@ export default function ProjectsClient({
             <span className="tnum text-fg-ghost">{counts[s]}</span>
           </button>
         ))}
-        <div className="flex-1 min-w-[10rem] bg-bg/70 flex items-center px-4">
+        <div className="flex-1 min-w-40 bg-bg/70 flex items-center px-4">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="search…"
-            className="w-full bg-transparent outline-none text-xs text-fg placeholder:text-fg-ghost py-3"
+            className="w-full bg-transparent outline-hidden text-xs text-fg placeholder:text-fg-ghost py-3"
           />
         </div>
         <select
           value={healthFilter}
           onChange={(e) => setHealthFilter(e.target.value as HealthLevel | "")}
-          className="bg-bg/70 text-[0.78rem] text-fg-dim px-3 outline-none"
+          className="bg-bg/70 text-[0.78rem] text-fg-dim px-3 outline-hidden"
           aria-label="Health"
         >
           <option value="">any health</option>
@@ -261,7 +261,7 @@ export default function ProjectsClient({
         <select
           value={facet}
           onChange={(e) => setFacet(e.target.value)}
-          className="bg-bg/70 text-[0.78rem] text-fg-dim px-3 outline-none"
+          className="bg-bg/70 text-[0.78rem] text-fg-dim px-3 outline-hidden"
         >
           <option value="">any agent / tool / tag</option>
           {facets.map((f) => (
@@ -328,7 +328,7 @@ export default function ProjectsClient({
                   if (dragId) setStatus(dragId, s);
                   setDragId(null);
                 }}
-                className={`min-h-[12rem] border border-dashed p-2 ${
+                className={`min-h-48 border border-dashed p-2 ${
                   dragId ? "border-accent-light bg-[rgba(139,115,85,0.04)]" : "border-transparent"
                 }`}
               >
@@ -594,7 +594,7 @@ function TimelineView({ items, projects }: { items: TimelineItem[]; projects: Pr
               return (
                 <li key={r.key} className="pl-6 py-3 relative">
                   <span
-                    className={`absolute -left-[5px] top-[1.15rem] h-[9px] w-[9px] rotate-45 border ${
+                    className={`absolute left-[-5px] top-[1.15rem] h-[9px] w-[9px] rotate-45 border ${
                       done ? "bg-accent border-accent" : late ? "bg-fg border-fg" : "bg-bg border-accent"
                     }`}
                   />

@@ -140,7 +140,7 @@ export default function InboxClient({ initial, projects, agents }: { initial: In
             className={`border bg-bg/85 p-4 scroll-mt-24 ${idx === cursor ? "border-accent" : "border-line"}`}
           >
             <div className="flex flex-wrap items-baseline gap-3 mb-2">
-              <div className="flex-1 min-w-[14rem] text-[1rem] text-fg">
+              <div className="flex-1 min-w-56 text-[1rem] text-fg">
                 <InlineText value={i.title} onSave={(title) => title && edit(i, { title })} />
               </div>
               <span className="font-mono text-[0.58rem] text-fg-ghost">
@@ -171,7 +171,7 @@ export default function InboxClient({ initial, projects, agents }: { initial: In
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2 font-mono text-[0.62rem]">
-              <select value={c.project_id} onChange={(e) => setChoice(i.id, { project_id: e.target.value, milestone_id: "" })} className={`${inputBase} max-w-[14rem]`} aria-label="Project">
+              <select value={c.project_id} onChange={(e) => setChoice(i.id, { project_id: e.target.value, milestone_id: "" })} className={`${inputBase} max-w-56`} aria-label="Project">
                 <option value="">Project…</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -181,7 +181,7 @@ export default function InboxClient({ initial, projects, agents }: { initial: In
               </select>
               {project ? <StatusDot status={project.status} /> : null}
               {project?.milestones.length ? (
-                <select value={c.milestone_id} onChange={(e) => setChoice(i.id, { milestone_id: e.target.value })} className={`${inputBase} max-w-[12rem]`} aria-label="Milestone">
+                <select value={c.milestone_id} onChange={(e) => setChoice(i.id, { milestone_id: e.target.value })} className={`${inputBase} max-w-48`} aria-label="Milestone">
                   <option value="">Unscheduled</option>
                   {project.milestones.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -190,7 +190,7 @@ export default function InboxClient({ initial, projects, agents }: { initial: In
                   ))}
                 </select>
               ) : null}
-              <select value={c.agent} onChange={(e) => setChoice(i.id, { agent: e.target.value })} className={`${inputBase} max-w-[10rem]`} aria-label="Assignee">
+              <select value={c.agent} onChange={(e) => setChoice(i.id, { agent: e.target.value })} className={`${inputBase} max-w-40`} aria-label="Assignee">
                 <option value="">@ unassigned</option>
                 {agentOptions.map((a) => (
                   <option key={a} value={a}>

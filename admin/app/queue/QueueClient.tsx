@@ -343,8 +343,8 @@ export default function QueueClient({ rows: initialRows, projects, agents, label
             {p.label}
           </button>
         ))}
-        <div className="flex-1 min-w-[10rem] bg-bg/70 flex items-center px-3">
-          <input value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="search…" className="w-full bg-transparent outline-none text-xs text-fg placeholder:text-fg-ghost py-2" />
+        <div className="flex-1 min-w-40 bg-bg/70 flex items-center px-3">
+          <input value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="search…" className="w-full bg-transparent outline-hidden text-xs text-fg placeholder:text-fg-ghost py-2" />
         </div>
       </div>
       {/* filters */}
@@ -467,7 +467,7 @@ export default function QueueClient({ rows: initialRows, projects, agents, label
                         <span className="font-mono text-[0.55rem] text-accent w-4 shrink-0" title={`${t.priority} priority`}>
                           {t.priority === "medium" ? "" : PRIORITY_MARK[t.priority]}
                         </span>
-                        <span className={`flex-1 min-w-[12rem] text-[0.9rem] ${t.status === "done" ? "line-through text-fg-ghost" : "text-fg"}`}>
+                        <span className={`flex-1 min-w-48 text-[0.9rem] ${t.status === "done" ? "line-through text-fg-ghost" : "text-fg"}`}>
                           {editing === t.id ? (
                             <input
                               autoFocus
@@ -480,7 +480,7 @@ export default function QueueClient({ rows: initialRows, projects, agents, label
                                 if (e.key === "Enter") (e.target as HTMLInputElement).blur();
                                 if (e.key === "Escape") setEditing(null);
                               }}
-                              className="w-full bg-bg border border-accent px-1 outline-none"
+                              className="w-full bg-bg border border-accent px-1 outline-hidden"
                             />
                           ) : (
                             <Link href={taskHref(t.id)} className="hover:text-accent">
@@ -502,7 +502,7 @@ export default function QueueClient({ rows: initialRows, projects, agents, label
                         <select
                           value={t.agent ?? ""}
                           onChange={(e) => patchOne(t, { agent: e.target.value || null })}
-                          className={`text-[0.78rem] bg-transparent outline-none max-w-[7rem] shrink-0 ${t.agent ? "text-accent" : "text-fg-ghost"}`}
+                          className={`text-[0.78rem] bg-transparent outline-hidden max-w-28 shrink-0 ${t.agent ? "text-accent" : "text-fg-ghost"}`}
                           aria-label="Assignee"
                         >
                           <option value="">@ unassigned</option>
@@ -535,7 +535,7 @@ export default function QueueClient({ rows: initialRows, projects, agents, label
       </div>
 
       {selected.size ? (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass border border-line shadow-[var(--shadow-lifted)] px-4 py-3 flex flex-wrap items-center gap-2 font-mono text-[0.62rem] max-w-[calc(100vw-2rem)]">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass border border-line shadow-(--shadow-lifted) px-4 py-3 flex flex-wrap items-center gap-2 font-mono text-[0.62rem] max-w-[calc(100vw-2rem)]">
           <span className="text-fg mr-2 tnum">{selected.size} selected</span>
           <select onChange={(e) => e.target.value && bulk({ status: e.target.value as TaskStatus }, `Status ${e.target.value}`)} value="" className={inputBase} aria-label="Set status">
             <option value="">status…</option>
@@ -673,13 +673,13 @@ function Peek({ t, agents, projects, onPatch }: { t: Row; agents: string[]; proj
       </div>
       <div>
         <div className="mono-label-dim mb-1">done when</div>
-        <div className="text-[0.82rem] text-fg-dim leading-relaxed border border-line bg-bg/70 p-2 min-h-[3rem]">
+        <div className="text-[0.82rem] text-fg-dim leading-relaxed border border-line bg-bg/70 p-2 min-h-12">
           <InlineText multiline value={t.acceptance} placeholder="Acceptance criteria…" onSave={(acceptance) => onPatch({ acceptance })} />
         </div>
       </div>
       <div>
         <div className="mono-label-dim mb-1">notes</div>
-        <div className="text-[0.82rem] text-fg-dim leading-relaxed border border-line bg-bg/70 p-2 min-h-[3rem]">
+        <div className="text-[0.82rem] text-fg-dim leading-relaxed border border-line bg-bg/70 p-2 min-h-12">
           <InlineText multiline value={t.notes} placeholder="Context, links, steps…" onSave={(notes) => onPatch({ notes })} />
         </div>
       </div>

@@ -318,7 +318,7 @@ export default function TaskMapClient({
             type="date"
             value={task.due_date ?? ""}
             onChange={(e) => patch(task.id, { due_date: e.target.value || null })}
-            className="bg-transparent text-[0.78rem] text-fg outline-none border border-line px-2 py-1"
+            className="bg-transparent text-[0.78rem] text-fg outline-hidden border border-line px-2 py-1"
           />
         </label>
         {saving ? <span className="font-mono text-[0.58rem] text-fg-ghost">saving…</span> : null}
@@ -413,7 +413,7 @@ export default function TaskMapClient({
             ) : null}
             <details className="mt-4" open={!steps.length}>
               <summary className="mono-label-dim cursor-pointer">Notes</summary>
-              <div className="mt-2 border border-line bg-bg/70 p-3 text-[0.88rem] leading-relaxed text-fg-dim min-h-[4rem]">
+              <div className="mt-2 border border-line bg-bg/70 p-3 text-[0.88rem] leading-relaxed text-fg-dim min-h-16">
                 <EditableMarkdown value={task.notes} placeholder={"Add context, links and steps (Markdown):\n- first step\n- second step"} onSave={(notes) => patch(task.id, { notes })} />
               </div>
             </details>
@@ -662,7 +662,7 @@ function StepList({ id, steps }: { id: string; steps: string[] }) {
           <li key={i} className="flex items-baseline gap-3 py-2 border-b border-line">
             <input type="checkbox" checked={on} onChange={() => toggle(i)} className="accent-[#8b7355] shrink-0" />
             <span className="text-[0.78rem] text-fg-ghost w-4 shrink-0">{i + 1}</span>
-            <span className={`flex-1 min-w-0 text-[0.92rem] break-words ${on ? "line-through text-fg-ghost" : "text-fg"}`}>
+            <span className={`flex-1 min-w-0 text-[0.92rem] wrap-break-word ${on ? "line-through text-fg-ghost" : "text-fg"}`}>
               {s.split(/(`[^`]+`)/).map((part, j) =>
                 /^`[^`]+`$/.test(part) ? <CopyChip key={j} text={part.slice(1, -1)} /> : part
               )}

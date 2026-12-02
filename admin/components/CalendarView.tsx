@@ -76,7 +76,7 @@ export default function CalendarView({ dated, timeline, projects }: { dated: Tas
           const isToday = date === day;
           const other = !date.startsWith(month);
           return (
-            <div key={date} className={`min-h-[6.5rem] p-1.5 ${other ? "bg-bg/40" : "bg-bg/85"} ${isToday ? "outline outline-1 outline-accent -outline-offset-1" : ""}`}>
+            <div key={date} className={`min-h-26 p-1.5 ${other ? "bg-bg/40" : "bg-bg/85"} ${isToday ? "outline-solid outline-1 outline-accent -outline-offset-1" : ""}`}>
               <div className={`font-mono text-[0.6rem] mb-1 tnum ${isToday ? "text-accent" : other ? "text-fg-ghost/60" : "text-fg-ghost"}`}>{Number(date.slice(8))}</div>
               <ul className="flex flex-col gap-0.5">
                 {list.slice(0, 4).map((i) => (
