@@ -116,6 +116,12 @@ export async function saveClient(input: Record<string, unknown>): Promise<Billin
       } else {
         if (name !== undefined) c.client_name = name || d.project.name;
         if (email !== undefined) c.client_email = email;
+        // Open paperwork (draft or sent) follows the client's current name and email; paid and void keep theirs.
+        for (const doc of s.billing.documents) {
+          if (doc.project_id !== projectId || (doc.status !== "draft" && doc.status !== "sent")) continue;
+          doc.client_name = c.client_name;
+          doc.client_email = c.client_email;
+        }
         if (since) c.since = since;
         if (mode === "time") c.mode = "time";
         if (mode === "pr") delete c.mode;

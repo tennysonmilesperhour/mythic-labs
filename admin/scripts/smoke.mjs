@@ -666,6 +666,8 @@ check('a sent invoice can go back to draft', backToDraft.body.document?.status =
 await call('/billing/work', 'PATCH', { items: [{ id: person.id, hours: 3.5 }] });
 const dated = await call(`/billing/documents/${draftDocId}`, 'PATCH', { issued_on: '2026-03-01', due_on: '2026-03-15', notes: 'Thanks.' });
 check('a draft takes new dates and notes', dated.body.document?.issued_on === '2026-03-01' && dated.body.document.due_on === '2026-03-15' && dated.body.document.total === 280, JSON.stringify(dated.body));
+await call('/billing/clients', 'POST', { project_id: clientPid, client_email: 'ap@acme.example' });
+check('a new client email reaches an open invoice', (await call('/billing')).body.documents.find((d) => d.id === draftDocId).client_email === 'ap@acme.example');
 await call(`/billing/documents/${draftDocId}`, 'PATCH', { status: 'paid' });
 const unpaid = await call(`/billing/documents/${draftDocId}`, 'PATCH', { status: 'sent' });
 check('a paid invoice can be marked unpaid', unpaid.body.document?.status === 'sent' && unpaid.body.document.paid_at === null);
