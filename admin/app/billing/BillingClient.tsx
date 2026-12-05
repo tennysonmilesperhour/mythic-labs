@@ -182,9 +182,12 @@ function ClientRow({ client, projectName, onChange }: { client: Client; projectN
         <Chip tone="accent">Client work</Chip>
         <span className="font-mono text-xs">{money(client.rate)}/h</span>
         <span className="text-fg-dim text-xs">
-          {client.mode === "time" ? "Billed by your time · " : ""}Bill to {client.client_name}{client.client_email ? ` · ${client.client_email}` : " · no email yet"} · PRs merged since {client.since}
+          {client.mode === "time" ? "Billed by your time · " : ""}Bill to {client.client_name}{client.client_email ? ` · ${client.client_email}` : ""} · PRs merged since {client.since}
         </span>
-        <button onClick={() => setOpen((o) => !o)} className={`${btnGhost} ml-auto`}>{open ? "Close" : "Edit"}</button>
+        {!client.client_email && !open ? (
+          <button onClick={() => setOpen(true)} className="text-xs text-accent underline">Add client email</button>
+        ) : null}
+        <button onClick={() => setOpen((o) => !o)} className={`${btnGhost} ml-auto`}>{open ? "Close" : "Edit client"}</button>
       </div>
       {open ? (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">

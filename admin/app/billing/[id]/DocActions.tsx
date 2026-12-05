@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { mailtoHref, type BillingDoc, type Business, type DocStatus } from "@/lib/billingTypes";
-import { Chip, api, btnGhost, btnPrimary } from "@/components/ProjectBits";
+import { Chip, api, btnGhost, btnPrimary, inputBase } from "@/components/ProjectBits";
 import { useToast } from "@/components/Toast";
 
 export default function DocActions({ doc, business }: { doc: BillingDoc; business: Business }) {
@@ -22,12 +22,29 @@ export default function DocActions({ doc, business }: { doc: BillingDoc; busines
       setBusy(false);
     }
   };
+  const [asking, setAsking] = useState(false);
+  const [address, setAddress] = useState("");
   const email = () => {
     if (!doc.client_email) {
-      toast({ message: "Add the client's email on the Billing page first.", tone: "error" });
+      setAsking(true);
       return;
     }
     window.location.href = mailtoHref(doc, business);
+  };
+  const saveEmail = async () => {
+    const to = address.trim();
+    if (!to) return;
+    setBusy(true);
+    try {
+      await api("/api/billing/clients", "POST", { project_id: doc.project_id, client_email: to });
+      setAsking(false);
+      router.refresh();
+      window.location.href = mailtoHref({ ...doc, client_email: to }, business);
+    } catch (err) {
+      toast({ message: (err as Error).message, tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   };
   const isInvoice = doc.kind === "invoice";
   const removeDraft = async () => {
@@ -46,7 +63,15 @@ export default function DocActions({ doc, business }: { doc: BillingDoc; busines
     <>
       <Chip tone={doc.status === "paid" ? "solid" : doc.status === "sent" ? "accent" : "dim"}>{doc.status}</Chip>
       <button onClick={() => window.print()} className={btnGhost}>Print or save PDF</button>
-      <button onClick={email} className={btnGhost}>Email client</button>
+      {asking ? (
+        <form onSubmit={(e) => { e.preventDefault(); void saveEmail(); }} className="flex items-center gap-2">
+          <input value={address} onChange={(e) => setAddress(e.target.value)} type="email" required autoFocus placeholder={`${doc.client_name}'s email`} aria-label="Client email" className={`${inputBase} w-56`} />
+          <button type="submit" disabled={busy || !address.trim()} className={btnPrimary}>Save and email</button>
+          <button type="button" onClick={() => setAsking(false)} className={btnGhost}>Cancel</button>
+        </form>
+      ) : (
+        <button onClick={email} className={btnGhost}>Email client</button>
+      )}
       {doc.status === "draft" ? <button onClick={() => set("sent")} disabled={busy} className={btnPrimary}>Mark sent</button> : null}
       {isInvoice && doc.status === "sent" ? <button onClick={() => set("paid")} disabled={busy} className={btnPrimary}>Mark paid</button> : null}
       {doc.status === "sent" ? <button onClick={() => set("draft")} disabled={busy} className={btnGhost}>Back to draft</button> : null}
